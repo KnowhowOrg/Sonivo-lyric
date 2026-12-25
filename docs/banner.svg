@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" font-family="Avenir Next,Helvetica,Arial,sans-serif" role="img" aria-label="Sonivo Lyrics">
+<style>rect.b{fill:#c38bff;transform-box:fill-box;transform-origin:bottom;animation:e .8s ease-in-out infinite alternate}@keyframes e{from{transform:scaleY(.2)}}
+.w{fill:#f4eefc;opacity:.18;animation:s 4s infinite}@keyframes s{15%,80%{opacity:1;fill:#ff8fd0}100%{opacity:.18}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}</style>
+<rect width="900" height="220" rx="18" fill="#1a1226"/>
+<g transform="translate(60,60)"><rect class="b" width="12" height="70"/><rect class="b" x="20" width="12" height="70" style="animation-delay:-.5s"/><rect class="b" x="40" width="12" height="70" style="animation-delay:-.2s"/></g>
+<text x="145" y="112" font-size="56" font-weight="800" fill="#f4eefc">Sonivo Lyrics</text>
+<text x="145" y="170" font-size="26" font-weight="700"><tspan class="w">words </tspan><tspan class="w" style="animation-delay:.4s">that </tspan><tspan class="w" style="animation-delay:.8s">move </tspan><tspan class="w" style="animation-delay:1.2s">with </tspan><tspan class="w" style="animation-delay:1.6s">your </tspan><tspan class="w" style="animation-delay:2s">music</tspan></text>
+</svg>
