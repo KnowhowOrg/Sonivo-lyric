@@ -22,11 +22,21 @@ Animated lyrics on your Mac screen for the song that is playing, with a small ap
 - Optional Chinese translation when NetEase has one, a sleep timer and share cards.
 
 ## Install
-1. Download the app from **Releases**, if one is published, or download this repository.
-2. Move `Sonivo Lyrics.app` to Applications and open it.
-3. The app is **not signed**. If macOS blocks it, go to System Settings › Privacy & Security and click **Open Anyway**.
-4. When run from this repository, it needs Python 3, and may download PyObjC on first launch.
-5. Follow the in-app setup to allow Automation, JavaScript from Apple Events and (for shortcuts and media keys) Accessibility.
+Download from **Releases**.
+
+**Mac** (10.15 Catalina or newer, Intel and Apple Silicon)
+1. Open the `.dmg` and drag `Sonivo Lyrics` to Applications.
+2. The app is **not notarized**. If macOS blocks it, go to System Settings › Privacy & Security and click **Open Anyway** (on older macOS, right-click the app and choose **Open**).
+3. Follow the in-app setup to allow Automation, JavaScript from Apple Events and (for shortcuts and media keys) Accessibility.
+
+**Windows** (Windows 10 version 1809 or newer, and Windows 11; 64-bit)
+1. Run the `Setup.exe`.
+2. The installer is **not signed**. If SmartScreen appears, click **More info** › **Run anyway**.
+
+Windows 7 and 8 are not supported. The Windows version is new and has not been tested on a real PC yet. Shortcuts use Ctrl+Alt instead of ⌃⌥.
+
+## Publish a release
+Push a tag such as `v0.1.0`. GitHub Actions builds the `.dmg` and `Setup.exe` and puts them in a **draft** release. Try both files, then press **Publish release**.
 
 ## Build it yourself (Mac)
 You need Python 3 (from [python.org](https://www.python.org/downloads/)) and an internet connection. Download this repository, open Terminal, type `cd ` (with a space), drag the folder into the window, press Return, then run:

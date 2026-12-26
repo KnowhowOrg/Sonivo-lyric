@@ -1,0 +1,6 @@
+build/
+dist/
+release/
+sonivo.ico
+*.spec
+__pycache__/

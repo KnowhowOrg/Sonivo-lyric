@@ -1,0 +1,94 @@
+name: Build installers
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install universal2 Python (Intel + Apple Silicon)
+        run: |
+          curl -fsSLo python.pkg https://www.python.org/ftp/python/3.12.10/python-3.12.10-macos11.pkg
+          sudo installer -pkg python.pkg -target /
+      - name: Server tests
+        run: python3 tests/test_server.py
+      - name: Build app and DMG
+        run: ARCH=universal2 PYTHON=/Library/Frameworks/Python.framework/Versions/3.12/bin/python3 sh build_mac.sh
+      - name: Check the app runs and supports both chip types
+        run: |
+          BIN="build/dist/Sonivo Lyrics.app/Contents/MacOS/Sonivo Lyrics"
+          lipo "$BIN" -verify_arch x86_64 arm64
+          "$BIN" > app.log 2>&1 &
+          sleep 20
+          curl -fsS http://127.0.0.1:8767/now || { cat app.log; exit 1; }
+          kill %1 || { echo "The app quit on its own"; cat app.log; exit 1; }
+      - name: Name the DMG
+        run: |
+          mkdir release
+          V="${GITHUB_REF_NAME#v}"; case "$GITHUB_REF" in refs/tags/*) ;; *) V=dev ;; esac
+          cp build/dist/SonivoLyrics.dmg "release/SonivoLyrics-$V-macOS-universal.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: release/*.dmg
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: pip install -r windows/requirements.txt
+      - name: Build program
+        run: |
+          python windows/make_icon.py
+          $app = "Sonivo Lyrics.app/Contents/Resources"
+          pyinstaller --noconfirm --noconsole --name SonivoLyrics --icon sonivo.ico `
+            --add-data "$app/server.py;app" --add-data "$app/index.html;app" --add-data "$app/home.html;app" `
+            --add-data "$app/setup.html;app" --add-data "sonivo.ico;." --collect-all winrt windows/sonivo_win.py
+      - name: Self-test the built program
+        run: |
+          $p = Start-Process dist/SonivoLyrics/SonivoLyrics.exe -ArgumentList "--selftest" -PassThru
+          $null = $p.Handle   # without this, ExitCode can come back empty
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); Write-Host "Timed out" }
+          Get-Content "$env:APPDATA/Sonivo/sonivo.log" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Build installer
+        run: |
+          choco install innosetup -y --no-progress
+          $v = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME.Substring(1) } else { "0.0.0" }
+          $iscc = (Get-Item "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          & $iscc "/DAppVersion=$v" windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: release/*.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --draft --title "Sonivo Lyrics $GITHUB_REF_NAME" --generate-notes

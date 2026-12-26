@@ -1,0 +1,258 @@
+<!doctype html><meta charset="utf-8"><title>Sonivo</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;color:#fff;font-family:"Avenir Next",sans-serif}
+body{text-shadow:0 2px 6px #000,0 0 18px #000}
+#stage{height:100%;display:flex;flex-wrap:wrap;align-content:flex-end;padding-bottom:16vh!important;justify-content:center;padding:0 8vw;box-sizing:border-box;perspective:900px}
+.w{font-size:calc(5vw*var(--size,1));font-weight:800;margin:0 .15em;opacity:.18;display:inline-block;transition:.35s cubic-bezier(.2,1.6,.4,1)}
+.pop .w{transform:translateY(40px) scale(.7)}.pop .on{opacity:1;transform:none}
+.flip .w{transform:rotateX(90deg)}.flip .on{opacity:1;transform:none;color:#ffe45c}
+.zoom .w{transform:scale(2.2);filter:blur(12px);opacity:0}.zoom .on{opacity:1;transform:none;filter:none}
+#info{position:fixed;left:24px;bottom:18px;font-size:15px;opacity:.7}
+.w{background:linear-gradient(#fff 35%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 6px #000);padding:0 .05em}
+.flip .on{color:transparent}.zoom .on{filter:drop-shadow(0 3px 6px #000)}
+.pop{font-family:"Avenir Next"}.flip{font-family:Futura}.zoom{font-family:"Marker Felt"}.wave{font-family:Chalkduster}
+.wave .w{transform:translateY(80px) rotate(-20deg);opacity:0}.wave .on{opacity:1;transform:none;animation:bob .9s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-14px) rotate(3deg)}}
+.e{position:fixed;bottom:12vh;font-size:44px;pointer-events:none;animation:up 3s ease-out forwards}
+@keyframes up{from{transform:scale(.3);opacity:1}to{transform:translateY(-55vh) rotate(40deg) scale(1.3);opacity:0}}
+.slide .w{transform:translateX(-80px);opacity:0}.bounce .w{transform:translateY(-120px);opacity:0}.blur .w{filter:blur(16px);opacity:0}.spin .w{transform:rotate(-180deg) scale(0);opacity:0}.slide .on,.bounce .on,.blur .on,.spin .on{opacity:1;transform:none;filter:drop-shadow(0 3px 6px #000)}
+#art{position:fixed;right:24px;bottom:18px;width:72px;border-radius:10px}
+#plain{white-space:pre-wrap;text-align:center;font-size:calc(2.2vw*var(--size,1));height:30vh;overflow:hidden;width:100%}
+</style>
+<div id="stage" class="pop"></div><img id="art" alt="" hidden><div id="info">Play a song in Spotify or Music.</div>
+<script>
+function qs(o){return Object.keys(o).map(function(k){return k+"="+encodeURIComponent(o[k])}).join("&")}
+function pad(s){s=String(s);while(s.length<2)s="0"+s;return s}
+if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;
+</script>
+<script>
+"use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = (this && this.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+var $ = function (id) { return document.getElementById(id); }, styles = ["pop", "flip", "zoom", "wave"], hues = ["#ff5fa2", "#ffe45c", "#5ce1ff", "#8dff7a", "#c38bff"], moods = [[/love|heart|baby/i, "❤️"], [/night|moon|dream/i, "🌙"], [/fire|hot|burn/i, "🔥"], [/sun|summer|day/i, "☀️"], [/rain|cry|tear/i, "💧"], [/danc|party/i, "💃"], [/money|rich|gold/i, "💸"], [/star|shine|sky/i, "✨"], [/car|drive|road/i, "🚗"]];
+var key = "", lines = [], pos = 0, at = 0, playing = false, shown = -2, s = 0;
+function burst(text) {
+    if (!cfg.emoji)
+        return;
+    var hit = moods.find(function (m) { return m[0].test(text); }), icon = hit ? hit[1] : "🎵";
+    var _loop_1 = function (n) {
+        var e = document.createElement("div");
+        e.className = "e";
+        e.textContent = n % 3 ? icon : "✨";
+        e.style.left = Math.random() * 94 + "vw";
+        e.style.animationDelay = Math.random() * .6 + "s";
+        document.body.appendChild(e);
+        setTimeout(function () { return e.remove(); }, 3800);
+    };
+    for (var n = 0; n < 7; n++) {
+        _loop_1(n);
+    }
+}
+var dur = 0, plain = null, tries = 0, retryAt = 0;
+function secs(a, b) { return a * 60 + +b; }
+function parse(text) {
+    var out = [];
+    (text || "").split("\n").forEach(function (l) {
+        var m = l.trim().match(/^((?:\[\d+:\d+(?:\.\d+)?\]\s*)+)(.*)$/);
+        if (!m) return;
+        var re = /\[(\d+):([\d.]+)\]/g, s, first = null;
+        while ((s = re.exec(m[1]))) {
+            var t = secs(s[1], s[2]);
+            if (first === null) first = t;
+            var parts = m[2].split(/<(\d+):(\d+(?:\.\d+)?)>/), words = [], at_ = t;
+            for (var j = 0; j < parts.length; j += 3) {
+                if (j) at_ = secs(parts[j - 2], parts[j - 1]) + t - first;
+                if (parts[j].trim()) words.push({ t: at_, x: parts[j].trim() });
+            }
+            out.push({ t: t, x: words.map(function (w) { return w.x; }).join(" ") || "♪", w: parts.length > 1 ? words : null });
+        }
+    });
+    return out.sort(function (a, b) { return a.t - b.t; });
+}
+function show(text) { $("stage").innerHTML = ""; (Array.isArray(text) ? text : text.split(" ")).forEach(function (w) { var e = document.createElement("span"); e.className = "w"; e.textContent = w; e.style.setProperty("--c", hues[$("stage").children.length % 5]); $("stage").appendChild(e); }); }
+function lyrics(d, k) {
+    return __awaiter(this, void 0, void 0, function () {
+        var hit, all_1, n, top_1, e_1;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    show("Finding lyrics");
+                    _a.label = 1;
+                case 1:
+                    _a.trys.push([1, 4, , 5]);
+                    return [4 /*yield*/, fetch("/lyrics?" + qs({ title: d.title, artist: d.artist }))];
+                case 2: return [4 /*yield*/, (_a.sent()).json()];
+                case 3:
+                    hit = _a.sent();
+                    if (k !== key)
+                        return [2 /*return*/];
+                    lines = parse(hit.lrc);
+                    tr = parse(hit.tr).filter(function (l) { return l.x !== "♪"; });
+                    if (cfg.mood === "auto") {
+                        all_1 = lines.map(function (l) { return l.x; }).join(" "), n = function (r) { return (all_1.match(r) || []).length; };
+                        top_1 = [["love", n(/love|heart|kiss|baby/gi)], ["party", n(/danc|party|fire|tonight/gi)], ["chill", n(/dream|rain|sea|sky|moon/gi)]].sort(function (a, b) { return b[1] - a[1]; })[0];
+                        hues.splice.apply(hues, __spreadArray([0, 5], PAL[top_1[1] ? top_1[0] : "sonivo"], false));
+                    }
+                    shown = -2;
+                    plain = null;
+                    if (hit.error) {
+                        retryAt = Date.now() + Math.min(60, 5 * Math.pow(2, tries++)) * 1000;
+                        show("Could not load lyrics");
+                    } else {
+                        tries = 0;
+                        if (!lines.length && hit.plain) {
+                            $("stage").innerHTML = "";
+                            plain = document.createElement("div");
+                            plain.id = "plain";
+                            plain.textContent = hit.plain;
+                            $("stage").appendChild(plain);
+                        } else if (!lines.length)
+                            show("No lyrics for this song");
+                    }
+                    return [3 /*break*/, 5];
+                case 4:
+                    e_1 = _a.sent();
+                    if (k === key) {
+                        show("Could not load lyrics");
+                        retryAt = Date.now() + Math.min(60, 5 * Math.pow(2, tries++)) * 1000;
+                    }
+                    return [3 /*break*/, 5];
+                case 5: return [2 /*return*/];
+            }
+        });
+    });
+}
+var PAL = { neon:["#0ff","#f0f","#7f0","#ff0","#f55"],sunset:["#ff9a5a","#ff5f6d","#ffc371","#c86dd7","#ffe29f"],mono:["#fff","#ddd","#bbb","#eee","#ccc"], party: ["#ff5fa2", "#ffe45c", "#5ce1ff", "#8dff7a", "#c38bff"], chill: ["#7ef0d4", "#8fd0ff", "#b7c2ff", "#d5b8ff", "#9ff5ff"], love: ["#ff6b8b", "#ff9ec4", "#ffc2d1", "#ff7a7a", "#f7a6ff"], sonivo: ["#8f7bff", "#c38bff", "#ff8fd0", "#6f5cff", "#e0b0ff"] };
+var off = 0, tr = [], cfg = { emoji: true, offset: 0 }, rev = null;
+function apply(c) {
+    cfg = c;
+    if (PAL[c.mood])
+        hues.splice.apply(hues, __spreadArray([0, 5], PAL[c.mood], false));
+    var st = $("stage");
+    st.className = c.style;st.style.fontFamily = c.font;
+    st.style.setProperty("--size", c.size);
+    st.style.alignContent = { top: "flex-start", middle: "center", bottom: "flex-end" }[c.place];
+    st.style.paddingTop = c.place === "top" ? "10vh" : "0";
+    st.style.setProperty("padding-bottom", c.place === "bottom" ? "16vh" : "0", "important");
+    document.body.style.display = c.show ? "" : "none";
+    if (rev !== c.rev) {
+        rev = c.rev;
+        key = "";
+    }
+}
+var latest = null;
+function handle(d) {
+    latest = d;
+    off = d.offset || 0;
+    apply(d.cfg);
+    $("info").textContent = d.error || (d.title ? "" : "Play a song to start.");
+    if (!d.title) {
+        playing = false;
+        return;
+    }
+    pos = d.pos;
+    at = performance.now();
+    playing = d.playing;
+    dur = d.dur;
+    var k = d.title + d.artist;
+    if (k !== key) { tries = 0; artwork(d, k); }
+    if (k !== key || (retryAt && Date.now() >= retryAt)) {
+        retryAt = 0;
+        key = k;
+        plain = null;
+        lines = [];
+        lyrics(d, k);
+    }
+}
+setInterval(function () {
+    if (retryAt && latest && Date.now() >= retryAt) {
+        var d = latest;
+        retryAt = 0;
+        lyrics(d, key);
+    }
+}, 1000);
+function artwork(d, k) {
+    $("art").hidden = true;
+    fetch("/art?" + qs({ q: d.artist + " " + d.title })).then(function (r) { return r.json(); }).then(function (u) {
+        if (u && k === key) { $("art").src = u; $("art").hidden = false; }
+    }).catch(function () {});
+}
+function draw() {
+    requestAnimationFrame(draw);
+    var t = off + pos + (playing ? (performance.now() - at) / 1000 : 0);
+    var i = -1;
+    while (i + 1 < lines.length && lines[i + 1].t <= t)
+        i++;
+    if (plain && dur)
+        plain.scrollTop = (plain.scrollHeight - plain.clientHeight) * Math.min(1, t / dur);
+    if (lines.length) {
+        if (i !== shown) {
+            shown = i;
+            show(i < 0 ? "♪" : lines[i].w ? lines[i].w.map(function (w) { return w.x; }) : lines[i].x);
+            if (i >= 0)
+                burst(lines[i].x);
+            var m = i >= 0 && tr.find(function (x) { return Math.abs(x.t - lines[i].t) < 1; });
+            if (m) {
+                var s_1 = document.createElement("div");
+                s_1.textContent = m.x;
+                s_1.style.cssText = "width:100%;text-align:center;font-size:2.2vw";
+                $("stage").appendChild(s_1);
+            }
+        }
+        if (i >= 0) {
+            var w = $("stage").children, end = lines[i + 1] ? lines[i + 1].t : lines[i].t + 4;
+            var span = Math.min(end - lines[i].t, w.length * .6) * .9;
+            for (var n = 0; n < w.length; n++)
+                if (w[n].tagName === "SPAN")
+                    w[n].classList.toggle("on", lines[i].w && lines[i].w[n] ? t >= lines[i].w[n].t : t - lines[i].t >= n * span / w.length);
+        }
+        else
+            $("stage").firstChild.classList.add("on");
+    }
+}
+new EventSource("/events").onmessage = function (e) { handle(JSON.parse(e.data)); };
+draw();
+</script>

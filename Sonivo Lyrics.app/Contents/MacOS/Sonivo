@@ -1,0 +1,22 @@
+#!/bin/sh
+S="$(dirname "$0")/../Resources/server.py"
+D="$HOME/Library/Application Support/Sonivo"
+LOG="$HOME/Library/Logs/Sonivo.log"
+mkdir -p "$HOME/Library/Logs" "$D"
+say() { osascript -e "display dialog \"$1\" buttons {\"OK\"} default button 1"; }
+run() { "$1" -c "import objc, AppKit, Quartz" 2>/dev/null && exec "$1" -u "$S" >"$LOG" 2>&1; }
+BASE=""
+for P in "$D/venv/bin/python3" /opt/homebrew/bin/python3 /usr/local/bin/python3 /Library/Frameworks/Python.framework/Versions/Current/bin/python3 /usr/bin/python3; do
+  [ -x "$P" ] || continue
+  # without developer tools, /usr/bin/python3 is only a stub
+  [ "$P" = /usr/bin/python3 ] && ! xcode-select -p >/dev/null 2>&1 && continue
+  run "$P"
+  [ -z "$BASE" ] && [ "$P" != "$D/venv/bin/python3" ] && BASE="$P"
+done
+if [ -z "$BASE" ]; then
+  say "Sonivo needs Python 3. Install it from python.org, then open Sonivo again."
+  exit 1
+fi
+say "Sonivo will now download one component (PyObjC). This happens once and can take a few minutes."
+"$BASE" -m venv --clear "$D/venv" >"$LOG" 2>&1 && "$D/venv/bin/python3" -m pip install pyobjc-framework-Cocoa pyobjc-framework-Quartz >>"$LOG" 2>&1 && run "$D/venv/bin/python3"
+say "Setup failed. Check your internet connection. Details are in Library/Logs/Sonivo.log."

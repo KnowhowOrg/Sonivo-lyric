@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIconFile</key><string>icon</string>
+<key>CFBundleName</key><string>Sonivo Lyrics</string>
+<key>CFBundleIdentifier</key><string>local.sonivolyrics</string>
+<key>CFBundleExecutable</key><string>Sonivo</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>NSAppleEventsUsageDescription</key><string>Sonivo reads the song that is playing.</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+<key>LSUIElement</key><true/>
+</dict></plist>
